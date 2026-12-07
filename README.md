@@ -17,3 +17,7 @@ The service is started only while the app is visible after microphone/notificati
 ## Scheduled reminders (new)
 
 Say: `Remind me to study Python at 7 PM`, `Remind me to exercise tomorrow at 6 AM`, or `Remind me to take a break in 20 minutes`. Say `show reminders` to list upcoming reminders. The foreground service checks saved reminders and speaks them when due, including while the app UI is closed. These are one-time spoken reminders; this version does not execute arbitrary phone actions or send messages automatically.
+
+## Android SDK build fix
+
+The GitHub Actions workflow now installs stable Android Build Tools 35.0.0 and Android Platform 36 before Buildozer runs. It reuses that prepared SDK and disables Buildozer's automatic SDK update so it cannot select the unavailable 38.0.0rc1 release candidate.
