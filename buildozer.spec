@@ -7,7 +7,7 @@ package.domain = org.jarvis
 source.dir = .
 source.include_exts = py,json,png,jpg,kv
 
-version = 1.8.1
+version = 1.8.2
 
 requirements = python3,kivy,pyjnius
 

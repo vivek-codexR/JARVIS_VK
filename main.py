@@ -2,7 +2,7 @@ import os
 import re
 import time
 import difflib
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from kivy.app import App
 from kivy.clock import Clock
@@ -523,6 +523,50 @@ class VoiceEngine:
             "बंद हो जाओ", "बंद कर दो", "वायरो बंद करो"
         }
 
+    def parse_reminder_command(self, command):
+        """Parse simple one-time voice reminders in English/Hinglish."""
+        raw = re.sub(r"\s+", " ", str(command).strip())
+        low = raw.lower()
+        if not any(x in low for x in ("remind me", "reminder", "yaad dilana", "yaad dila dena", "याद दिलाना", "याद दिला देना", "schedule task", "schedule reminder")):
+            return None
+        task_match = re.search(r"(?:remind me to|reminder for|schedule task|schedule reminder|yaad dilana ki|yaad dila dena ki|याद दिलाना कि|याद दिला देना कि)\s+(.+?)\s+(?:at|on|in|after|tomorrow|kal|आज|कल)\b", raw, re.I)
+        task = task_match.group(1).strip(" .,") if task_match else ""
+        now = datetime.now()
+        when = None
+        rel = re.search(r"\b(?:in|after)\s+(\d+)\s*(minute|min|minutes|mins|hour|hours|hr|hrs)\b", low)
+        if rel:
+            amount = int(rel.group(1)); unit = rel.group(2)
+            when = now + (timedelta(hours=amount) if unit.startswith(("hour", "hr")) else timedelta(minutes=amount))
+            if not task:
+                prefix = re.search(r"(?:remind me to|reminder for)\s+(.+?)\s+(?:in|after)\s+\d+", raw, re.I)
+                task = prefix.group(1).strip(" .,") if prefix else "Your scheduled task"
+        else:
+            tm = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b", low)
+            if tm and any(x in low for x in (" at ", "tomorrow", "kal", "आज", "कल", " बजे")):
+                hour = int(tm.group(1)); minute = int(tm.group(2) or 0); mer = tm.group(3)
+                if mer:
+                    if not 1 <= hour <= 12 or minute > 59: return ("", None)
+                    hour = hour % 12 + (12 if mer == "pm" else 0)
+                else:
+                    if any(x in low for x in ("raat", "shaam", "evening", "night", "रात", "शाम")) and 1 <= hour <= 11:
+                        hour += 12
+                    elif any(x in low for x in ("subah", "morning", "सुबह")) and hour == 12:
+                        hour = 0
+                    if hour > 23 or minute > 59:
+                        return ("", None)
+                day = now.date()
+                if any(x in low for x in ("tomorrow", "kal", "कल")):
+                    day += timedelta(days=1)
+                when = datetime.combine(day, datetime.min.time()).replace(hour=hour, minute=minute)
+                if when <= now and day == now.date():
+                    when += timedelta(days=1)
+                if not task:
+                    m = re.search(r"(?:remind me to|reminder for)\s+(.+?)\s+(?:at|on)\s+", raw, re.I)
+                    task = m.group(1).strip(" .,") if m else "Your scheduled task"
+        if when is None:
+            return ("", None)
+        return (task or "Your scheduled task", when)
+
     def handle_command(self, command):
         if not self.awake:
             return
@@ -548,6 +592,23 @@ class VoiceEngine:
         # Follow-up mode: commands such as "add task" can ask one short
         # question and use the next spoken phrase as the missing value.
         low = command.lower().strip()
+        parsed_reminder = self.parse_reminder_command(command)
+        if parsed_reminder is not None:
+            task, when = parsed_reminder
+            if when is None or not task:
+                response = "Please say: remind me to study Python at 7 PM, or remind me to take a break in 20 minutes."
+            else:
+                response = self.app.core.add_reminder(task, when)
+            self.ui("Command: " + command + "\n\n" + str(response))
+            self.speak(str(response) + " Any other help chahiye Sir aapko?")
+            self.awake = True
+            return
+        if low in {"reminders", "show reminders", "upcoming reminders", "mere reminders batao", "reminder dikhao", "रिमाइंडर दिखाओ"}:
+            response = self.app.core.show_reminders()
+            self.ui("Command: " + command + "\n\n" + response)
+            self.speak(response + " Any other help chahiye Sir aapko?")
+            self.awake = True
+            return
         if self.pending_followup == "task":
             self.pending_followup = None
             response = self.app.core.add_task(command)

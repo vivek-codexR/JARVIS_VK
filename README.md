@@ -1,4 +1,4 @@
-# VYRo V1.8 Background Voice
+# VYRo V1.8.2 Background Voice
 
 This build keeps the working VYRo V1.8 VoiceEngine as the recognition/command base and moves it into an Android foreground microphone service.
 
@@ -13,3 +13,7 @@ The service is intended to keep running when the Kivy UI is closed/minimized. It
 Android 14+ requires microphone foreground-service declarations. The spec declares `FOREGROUND_SERVICE_MICROPHONE` and the service as `foregroundServiceType=microphone`.
 
 The service is started only while the app is visible after microphone/notification permissions are requested.
+
+## Scheduled reminders (new)
+
+Say: `Remind me to study Python at 7 PM`, `Remind me to exercise tomorrow at 6 AM`, or `Remind me to take a break in 20 minutes`. Say `show reminders` to list upcoming reminders. The foreground service checks saved reminders and speaks them when due, including while the app UI is closed. These are one-time spoken reminders; this version does not execute arbitrary phone actions or send messages automatically.

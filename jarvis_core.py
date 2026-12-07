@@ -12,6 +12,7 @@ DEFAULT_DATA = {
         "Avoid unnecessary phone usage"
     ],
     "tasks": [],
+    "reminders": [],
     "timetable": {
         "09:00": "College starts",
         "16:20": "College ends",
@@ -36,6 +37,7 @@ class JarvisCore:
                 if isinstance(data, dict):
                     data.setdefault("rules", deepcopy(DEFAULT_DATA["rules"]))
                     data.setdefault("tasks", [])
+                    data.setdefault("reminders", [])
                     data.setdefault("timetable", deepcopy(DEFAULT_DATA["timetable"]))
                     return data
         except Exception:
@@ -216,6 +218,48 @@ class JarvisCore:
         h, m = map(int, value.split(":"))
         return f"{h:02d}:{m:02d}"
 
+    def add_reminder(self, task, when):
+        """Persist a one-time reminder using the phone's local time."""
+        reminder = {
+            "task": str(task).strip(),
+            "due_at": when.strftime("%Y-%m-%dT%H:%M:%S"),
+            "done": False,
+            "created": datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+        self.data.setdefault("reminders", []).append(reminder)
+        self.save_data()
+        return "Reminder set: " + reminder["task"] + " at " + when.strftime("%d %b, %I:%M %p")
+
+    def get_due_reminders(self, now=None):
+        now = now or datetime.now()
+        due = []
+        for item in self.data.setdefault("reminders", []):
+            if item.get("done"):
+                continue
+            try:
+                when = datetime.fromisoformat(item.get("due_at", ""))
+            except Exception:
+                continue
+            if when <= now:
+                item["done"] = True
+                due.append(item.get("task", "Your reminder"))
+        if due:
+            self.save_data()
+        return due
+
+    def show_reminders(self):
+        pending = [x for x in self.data.setdefault("reminders", []) if not x.get("done")]
+        if not pending:
+            return "REMINDERS\n\nNo pending reminders."
+        lines = []
+        for i, item in enumerate(sorted(pending, key=lambda x: x.get("due_at", "")), 1):
+            try:
+                when = datetime.fromisoformat(item["due_at"]).strftime("%d %b %I:%M %p")
+            except Exception:
+                when = item.get("due_at", "Unknown time")
+            lines.append(f"{i}. {item.get('task', 'Reminder')} — {when}")
+        return "UPCOMING REMINDERS\n\n" + "\n".join(lines)
+
     def add_task(self, task):
         self.data["tasks"].append({
             "task": task,
@@ -302,6 +346,9 @@ class JarvisCore:
             "TIMETABLE: mera timetable batao\n"
             "TASKS: mere tasks batao\n"
             "ADD TASK: add task finish Python project\n"
+            "REMINDER: remind me to study Python at 7 PM\n"
+            "REMINDER IN: remind me to take a break in 20 minutes\n"
+            "SHOW REMINDERS: show reminders\n"
             "COMPLETE: complete task 1\n"
             "DELETE: delete task 1\n"
             "ADD RULE: add rule study 2 hours\n"

@@ -28,7 +28,19 @@ def main():
     engine.start()
     try:
         while not engine.destroyed:
-            time.sleep(1)
+            time.sleep(3)
+            try:
+                due_items = app.core.get_due_reminders()
+                for reminder_text in due_items:
+                    app.show_voice("REMINDER DUE: " + reminder_text)
+                    # Pause recognition while the reminder is spoken so VYRo
+                    # does not mistake its own TTS output for a user command.
+                    engine.cancel_recognition()
+                    engine.speak("Boss, reminder. " + reminder_text)
+                    speak_ms = max(2500, min(10000, int(len(reminder_text) * 75 + 1800)))
+                    engine.post_main(engine.start_recognition, speak_ms)
+            except Exception as reminder_error:
+                app.show_voice("Reminder scheduler error: " + str(reminder_error))
     except KeyboardInterrupt:
         pass
     finally:
