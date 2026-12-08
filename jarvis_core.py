@@ -52,8 +52,18 @@ class JarvisCore:
         with open(self.data_file, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2, ensure_ascii=False)
 
+    @staticmethod
+    def normalize_command(raw):
+        """Normalize spoken wake-word prefixes and common filler."""
+        cmd = str(raw or "").strip().lower()
+        cmd = re.sub(r"[,.!?;:]+", " ", cmd)
+        cmd = re.sub(r"\\s+", " ", cmd).strip()
+        cmd = re.sub(r"^(?:hey\\s+)?(?:vyra|vaira|vira|वायरा|वाय रा)\\s*", "", cmd)
+        cmd = re.sub(r"\\s+(?:please|boss|sir)$", "", cmd).strip()
+        return re.sub(r"\\s+", " ", cmd)
+
     def handle(self, raw):
-        cmd = re.sub(r"\s+", " ", str(raw).strip().lower()).strip()
+        cmd = self.normalize_command(raw)
         if not cmd:
             return "I am listening."
 
@@ -74,7 +84,10 @@ class JarvisCore:
         if cmd in {"thank you", "thanks", "thankyou", "धन्यवाद", "थैंक यू"}:
             return "You're welcome, Boss."
 
-        if cmd in {"help", "commands", "what can you do", "what can you do for me",
+        if cmd in {"help", "help me", "show help", "vyra help", "commands",
+                   "command list", "available commands", "help karo", "मदद",
+                   "मदद करो", "हेल्प", "हेल्प करो", "कमांड बताओ", "कमांड्स बताओ",
+                   "what can you do", "what can you do for me",
                    "क्या कर सकते हो", "क्या कर सकते हो jarvis", "क्या कर सकते हो वायरो"}:
             return self.help_text()
 
@@ -106,10 +119,12 @@ class JarvisCore:
                    "टाइमटेबल बताओ", "शेड्यूल बताओ"}:
             return self.show_timetable()
 
-        if cmd in {"tasks", "task", "show tasks", "show my tasks",
-                   "my tasks", "pending tasks", "todo", "to do",
-                   "मेरे टास्क दिखाओ", "टास्क दिखाओ", "पेंडिंग टास्क दिखाओ",
-                   "मेरे काम बताओ", "मेरे टास्क बताओ"}:
+        if cmd in {"tasks", "task", "show task", "show tasks", "show my task",
+                   "show my tasks", "my task", "my tasks", "pending task",
+                   "pending tasks", "todo", "to do", "task list", "task dikhao",
+                   "tasks dikhao", "mere task", "mere tasks", "टास्क", "टास्क दिखाओ",
+                   "मेरे टास्क दिखाओ", "पेंडिंग टास्क दिखाओ",
+                   "मेरे काम बताओ", "मेरे टास्क बताओ", "काम बताओ"}:
             return self.show_tasks()
 
         if cmd in {"summary", "daily summary", "my summary",
