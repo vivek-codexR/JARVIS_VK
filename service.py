@@ -33,7 +33,7 @@ def main():
                 due_items = app.core.get_due_reminders()
                 for reminder_text in due_items:
                     app.show_voice("REMINDER DUE: " + reminder_text)
-                    # Pause recognition while the reminder is spoken so VYRo
+                    # Pause recognition while the reminder is spoken so VYRa
                     # does not mistake its own TTS output for a user command.
                     engine.cancel_recognition()
                     engine.speak("Boss, reminder. " + reminder_text)

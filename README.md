@@ -1,9 +1,9 @@
-# VYRo V1.8.2 Background Voice
+# VYRa V1.8.3 Background Voice
 
-This build keeps the working VYRo V1.8 VoiceEngine as the recognition/command base and moves it into an Android foreground microphone service.
+This build keeps the working VYRa V1.8 VoiceEngine as the recognition/command base and moves it into an Android foreground microphone service.
 
 ## Flow
-VYRo -> "Yes Boss. How can I help you?" -> command -> response -> "Any other help chahiye Sir aapko?" -> next command.
+VYRa -> "Yes Boss. How can I help you?" -> command -> response -> "Any other help chahiye Sir aapko?" -> next command.
 
 The service is intended to keep running when the Kivy UI is closed/minimized. It stops on voice commands such as `Shutdown`, `Shut down`, `Exit`, or `OK thanks`.
 

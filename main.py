@@ -28,7 +28,7 @@ class RecognitionListener(__import__('jnius').PythonJavaClass):
 
     @__import__('jnius').java_method("(Landroid/os/Bundle;)V")
     def onReadyForSpeech(self, params):
-        self.owner.voice_status("LISTENING — say VYRo")
+        self.owner.voice_status("LISTENING — say VYRa")
 
     @__import__('jnius').java_method("()V")
     def onBeginningOfSpeech(self):
@@ -186,7 +186,7 @@ class VoiceEngine:
             self.ui("Voice engine starting...")
             self.post_main(self.init_tts, 100)
             # Recognition is started after the startup TTS finishes. This
-            # prevents VYRo from listening to its own startup voice.
+            # prevents VYRa from listening to its own startup voice.
         except Exception as e:
             self.ui("Voice start error: " + str(e))
 
@@ -226,12 +226,12 @@ class VoiceEngine:
             self.tts_ready = self.language_ok
             self.ui("TTS READY • language=" + str(result))
             if self.tts_ready:
-                # Do not start SpeechRecognizer while VYRo is speaking its
+                # Do not start SpeechRecognizer while VYRa is speaking its
                 # startup message. Otherwise the recognizer can hear the TTS
                 # output and/or immediately return ERROR_NO_MATCH (7).
                 self.startup_tts_pending = True
                 self.initial_listen_pending = True
-                self.post_main(lambda: self.speak("VYRo voice system online."), 250)
+                self.post_main(lambda: self.speak("VYRa voice system online."), 250)
             else:
                 self.post_main(self.start_recognition, 500)
         except Exception as e:
@@ -317,7 +317,7 @@ class VoiceEngine:
             self.recognizer = self.SpeechRecognizer.createSpeechRecognizer(self.app.activity)
             self.recognizer.setRecognitionListener(self.listener)
             self.recognizer.startListening(self.make_intent())
-            self.ui("LISTENING • say VYRo")
+            self.ui("LISTENING • say VYRa")
         except Exception as e:
             self.ui("Recognizer error: " + str(e))
             self.post_main(self.start_recognition, 1500)
@@ -337,8 +337,8 @@ class VoiceEngine:
     def normalize(text):
         text = str(text).lower().strip()
         replacements = {
-            "vy ro": "vyro", "v y ro": "vyro", "vairo": "vyro", "viro": "vyro",
-            "vyrah": "vyro", "वायरो": "vyro", "वाय रो": "vyro",
+            "vy ra": "vyra", "v y ra": "vyra", "vai ra": "vyra", "vaira": "vyra",
+            "vira": "vyra", "वायरा": "vyra", "वाय रा": "vyra",
         }
         for a, b in replacements.items():
             text = text.replace(a, b)
@@ -347,18 +347,18 @@ class VoiceEngine:
     @classmethod
     def has_wake(cls, text):
         n = cls.normalize(text)
-        if "vyro" in n:
+        if "vyra" in n:
             return True
         for token in n.split():
-            if len(token) >= 3 and difflib.SequenceMatcher(None, token, "vyro").ratio() >= 0.72:
+            if len(token) >= 3 and difflib.SequenceMatcher(None, token, "vyra").ratio() >= 0.72:
                 return True
         return False
 
     @classmethod
     def remove_wake(cls, text):
-        text = re.sub(r"(?i)v\s*y\s*r\s*o", "", str(text))
-        text = re.sub(r"(?i)vyro|vairo|viro|vyrah", "", text)
-        text = text.replace("वायरो", "")
+        text = re.sub(r"(?i)v\s*y\s*r\s*a", "", str(text))
+        text = re.sub(r"(?i)vyra|vaira|vira", "", text)
+        text = text.replace("वायरा", "")
         return re.sub(r"\s+", " ", text).strip(" ,.!?")
 
     def extract(self, bundle):
@@ -391,7 +391,7 @@ class VoiceEngine:
                 self.post_main(self.start_recognition, 400)
                 return
 
-            # When VYRo is awake, treat the next recognized phrase as the
+            # When VYRa is awake, treat the next recognized phrase as the
             # user's command. Do NOT require the wake word again.
             if self.awake:
                 self.ui("Heard: " + items[0])
@@ -432,7 +432,7 @@ class VoiceEngine:
         self.awake = True
         remainder = self.remove_wake(original)
         self.cancel_recognition()
-        self.ui("✅ VYRo AWAKE\n\n" + original)
+        self.ui("✅ VYRa AWAKE\n\n" + original)
         self.speak("Yes Boss. How can I help you?")
         if remainder:
             self.post_main(lambda r=remainder: self.handle_command(r), 1500)
@@ -519,7 +519,7 @@ class VoiceEngine:
         text = re.sub(r"\s+", " ", command.strip().lower())
         return text in {
             "exit", "quit", "close", "shutdown", "shut down",
-            "stop vyro", "exit vyro", "quit vyro", "बंद करो",
+            "stop vyra", "exit vyra", "quit vyra", "बंद करो",
             "बंद हो जाओ", "बंद कर दो", "वायरो बंद करो"
         }
 
@@ -584,7 +584,7 @@ class VoiceEngine:
             self.pending_followup = None
             self.pending_timetable_time = None
             self.awake = False
-            self.ui("Command: " + command + "\n\nVYRo shutting down...")
+            self.ui("Command: " + command + "\n\nVYRa shutting down...")
             self.speak("Okay Boss. Shutting down.")
             self.post_main(self.shutdown, 1500)
             return
@@ -673,7 +673,7 @@ class VoiceEngine:
         if self.destroyed:
             return
         self.awake = False
-        self.ui("RESTARTING VYRo V1.8...")
+        self.ui("RESTARTING VYRa V1.8...")
         self.cancel_recognition()
         self.post_main(self.start_recognition, 500)
 
@@ -697,9 +697,9 @@ class VoiceEngine:
         self.post_main(work, 0)
 
 
-class VyroApp(App):
+class VyraApp(App):
     def build(self):
-        self.title = "VYRo V1.8"
+        self.title = "VYRa V1.8"
         self.activity = __import__('jnius').autoclass("org.kivy.android.PythonActivity").mActivity
         self.app_files_dir = str(self.activity.getFilesDir().getAbsolutePath())
         self.data_file = os.path.join(self.app_files_dir, "jarvis_data.json")
@@ -710,10 +710,10 @@ class VyroApp(App):
         self.event_pos = 0
 
         root = BoxLayout(orientation="vertical", padding=dp(12), spacing=dp(8))
-        root.add_widget(Label(text="VYRo V1.8\nYour Personal AI Assistant", font_size=dp(24), size_hint_y=None, height=dp(90)))
-        self.status = Label(text="STARTING VYRo V1.8...", size_hint_y=None, height=dp(35))
+        root.add_widget(Label(text="VYRa V1.8\nYour Personal AI Assistant", font_size=dp(24), size_hint_y=None, height=dp(90)))
+        self.status = Label(text="STARTING VYRa V1.8...", size_hint_y=None, height=dp(35))
         root.add_widget(self.status)
-        self.output = Label(text="Welcome Boss.\n\nVYRo V1.8 voice engine starting...", halign="left", valign="top", size_hint_y=None)
+        self.output = Label(text="Welcome Boss.\n\nVYRa V1.8 voice engine starting...", halign="left", valign="top", size_hint_y=None)
         self.output.bind(texture_size=lambda *_: setattr(self.output, "height", self.output.texture_size[1] + dp(20)))
         scroll = ScrollView(); scroll.add_widget(self.output); root.add_widget(scroll)
 
@@ -734,7 +734,7 @@ class VyroApp(App):
         def after(*_):
             try:
                 self.start_background_service()
-                self.show_voice("BACKGROUND VOICE ON • VYRo V1.8")
+                self.show_voice("BACKGROUND VOICE ON • VYRa V1.8")
                 Clock.schedule_interval(self.read_service_events, 0.5)
             except Exception as e:
                 self.show_voice("Background voice error: " + str(e))
@@ -751,13 +751,13 @@ class VyroApp(App):
         from jnius import autoclass
         activity = autoclass("org.kivy.android.PythonActivity").mActivity
         package = str(activity.getPackageName())
-        service_class = autoclass(package + ".ServiceVyroservice")
+        service_class = autoclass(package + ".ServiceVyraservice")
         service_class.start(activity, "")
         self.service_started = True
 
 
     def show_voice(self, text):
-        self.status.text = "ONLINE • VYRo BACKGROUND VOICE ACTIVE"
+        self.status.text = "ONLINE • VYRa BACKGROUND VOICE ACTIVE"
         self.output.text = str(text)
 
     def read_service_events(self, *_):
@@ -780,7 +780,7 @@ class VyroApp(App):
                 else:
                     kind,msg="EVENT",line
                 if kind in {"STATUS","HEARING","HEARD","WAKE","COMMAND","ERROR","TTS"}:
-                    self.status.text="ONLINE • VYRo BACKGROUND VOICE ACTIVE"
+                    self.status.text="ONLINE • VYRa BACKGROUND VOICE ACTIVE"
                     self.output.text=msg
         except Exception:
             pass
@@ -799,4 +799,4 @@ class VyroApp(App):
 
 
 if __name__ == "__main__":
-    VyroApp().run()
+    VyraApp().run()

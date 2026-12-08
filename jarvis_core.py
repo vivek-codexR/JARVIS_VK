@@ -63,9 +63,9 @@ class JarvisCore:
             return "Hello Boss. I am ready to help."
 
         if cmd in {"who are you", "what are you", "what is your name",
-                   "your name", "who is vyro", "vyro who are you",
+                   "your name", "who is vyra", "vyra who are you",
                    "तुम कौन हो", "तुम्हारा नाम क्या है", "वायरो कौन हो"}:
-            return "I am VYRo, your personal AI assistant."
+            return "I am VYRa, your personal AI assistant."
 
         if cmd in {"how are you", "how are you doing", "कैसे हो",
                    "वायरो कैसे हो", "तुम कैसे हो"}:
@@ -185,7 +185,7 @@ class JarvisCore:
                 self.save_data()
                 return f"Timetable updated for {key}: {m.group(2).strip()}"
 
-        return "I don't understand that command yet. Say VYRo help for available commands."
+        return "I don't understand that command yet. Say VYRa help for available commands."
 
     @staticmethod
     def extract_after_prefix(command, prefixes):
@@ -339,7 +339,7 @@ class JarvisCore:
     @staticmethod
     def help_text():
         return (
-            "VYRo COMMAND CENTER\n\n"
+            "VYRa COMMAND CENTER\n\n"
             "TIME: time batao / what time is it\n"
             "DATE: aaj ki date kya hai\n"
             "RULES: mere rules batao\n"
