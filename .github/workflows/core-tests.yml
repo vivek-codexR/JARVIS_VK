@@ -1,0 +1,22 @@
+name: VYRa Core Tests
+
+on:
+  push:
+    branches:
+      - "vyra-2.0/**"
+  workflow_dispatch:
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run core regression tests
+        run: python -m unittest discover -s tests -v
