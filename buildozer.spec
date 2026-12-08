@@ -1,13 +1,13 @@
 [app]
 
-title = VYRa V1.8
+title = VYRa V1.8.4
 package.name = jarvisassistant
 package.domain = org.jarvis
 
 source.dir = .
 source.include_exts = py,json,png,jpg,kv
 
-version = 1.8.3
+version = 1.8.4
 
 requirements = python3,kivy,pyjnius
 
@@ -20,7 +20,6 @@ android.ndk = 29
 android.archs = arm64-v8a,armeabi-v7a
 
 android.accept_sdk_license = True
-android.skip_update = True
 
 android.permissions = INTERNET,RECORD_AUDIO,POST_NOTIFICATIONS,FOREGROUND_SERVICE,FOREGROUND_SERVICE_MICROPHONE
 
