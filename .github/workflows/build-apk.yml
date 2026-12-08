@@ -61,8 +61,8 @@ jobs:
       - name: Build APK
         env:
           PIP_DISABLE_PIP_VERSION_CHECK: "1"
-          ANDROIDSDK: ${{ env.ANDROID_HOME }}
         run: |
+          export ANDROIDSDK="$ANDROID_HOME"
           buildozer android debug
 
       - name: Verify APK
