@@ -1,6 +1,6 @@
 [app]
 
-title = VYRa V1.8.4
+title = VYRa
 package.name = jarvisassistant
 package.domain = org.jarvis
 
@@ -14,9 +14,11 @@ requirements = python3,kivy,pyjnius
 orientation = portrait
 fullscreen = 0
 
-android.api = 36
+android.api = 35
 android.minapi = 24
 android.ndk = 29
+android.build_tools_version = 35.0.0
+android.skip_update = True
 android.archs = arm64-v8a,armeabi-v7a
 
 android.accept_sdk_license = True
