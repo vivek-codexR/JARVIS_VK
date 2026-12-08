@@ -64,7 +64,10 @@ jobs:
         env:
           PIP_DISABLE_PIP_VERSION_CHECK: "1"
         run: |
+          # Point Buildozer to the SDK installed by setup-android.
+          sed -i "/^android.api =/a android.sdk_path = $ANDROID_HOME" buildozer.spec
           export ANDROIDSDK="$ANDROID_HOME"
+          echo "Buildozer SDK path: $(grep '^android.sdk_path' buildozer.spec)"
           buildozer android debug
 
       - name: Verify APK
