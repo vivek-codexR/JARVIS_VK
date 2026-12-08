@@ -62,6 +62,16 @@ jobs:
         run: |
           rm -rf .buildozer
           rm -rf bin
+          
+      - name: Verify Build Configuration
+        run: |
+          echo "Current directory:"
+          pwd
+          echo "Buildozer spec:"
+          grep -n "skip_update" buildozer.spec || echo "skip_update not found"
+          echo "App version:"
+          grep -n "version" buildozer.spec
+          
 
       - name: Build APK
         env:
