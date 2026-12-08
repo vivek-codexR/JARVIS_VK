@@ -57,10 +57,10 @@ class JarvisCore:
         """Normalize spoken wake-word prefixes and common filler."""
         cmd = str(raw or "").strip().lower()
         cmd = re.sub(r"[,.!?;:]+", " ", cmd)
-        cmd = re.sub(r"\\s+", " ", cmd).strip()
-        cmd = re.sub(r"^(?:hey\\s+)?(?:vyra|vaira|vira|वायरा|वाय रा)\\s*", "", cmd)
-        cmd = re.sub(r"\\s+(?:please|boss|sir)$", "", cmd).strip()
-        return re.sub(r"\\s+", " ", cmd)
+        cmd = re.sub(r"\s+", " ", cmd).strip()
+        cmd = re.sub(r"^(?:hey\s+)?(?:vyra|vaira|vira|वायरा|वाय रा)\s*", "", cmd)
+        cmd = re.sub(r"\s+(?:please|boss|sir)$", "", cmd).strip()
+        return re.sub(r"\s+", " ", cmd)
 
     def handle(self, raw):
         cmd = self.normalize_command(raw)
