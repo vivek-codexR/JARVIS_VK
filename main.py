@@ -519,8 +519,9 @@ class VoiceEngine:
         text = re.sub(r"\s+", " ", command.strip().lower())
         return text in {
             "exit", "quit", "close", "shutdown", "shut down",
+            "ok thanks", "okay thanks", "okay thank you",
             "stop vyra", "exit vyra", "quit vyra", "बंद करो",
-            "बंद हो जाओ", "बंद कर दो", "वायरो बंद करो"
+            "बंद हो जाओ", "बंद कर दो", "वायरो बंद करो", "वायरा बंद करो"
         }
 
     def parse_reminder_command(self, command):
